@@ -36,7 +36,11 @@ import { RELEASE_PULLS, relatedOf, releaseOf, stampTimes } from "./roadmap.ts";
 
 export const REPO = "acme/unpic";
 
-const T = (days: number) => new Date(Date.UTC(2026, 9, 9) - days * 86_400_000).toISOString();
+// Dates are relative to when the page loads, so the fake repository's items
+// stay as recent as they were written, and the stale finder only finds the
+// ones meant to be quiet.
+const LOADED = Date.now();
+const T = (days: number) => new Date(LOADED - days * 86_400_000).toISOString();
 
 /** Everything in the fake repository: some on the board, most only in lists. */
 export const WIDGET_CARDS: Card[] = [
