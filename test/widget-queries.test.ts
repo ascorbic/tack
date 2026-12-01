@@ -19,8 +19,12 @@ import { boardStub, instanceStub, repoStub, signIn, startWorker } from "./harnes
 const ORIGIN = "http://localhost";
 const WIDGETS = 1;
 const SECRET = 2;
-const T0 = "2026-10-01T00:00:00Z";
-const T1 = "2026-10-02T00:00:00Z";
+// Recent days, relative to when the tests run, so the stale finder never
+// counts these items as quiet.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const today = Math.floor(Date.now() / DAY_MS) * DAY_MS;
+const T0 = new Date(today - 2 * DAY_MS).toISOString();
+const T1 = new Date(today - DAY_MS).toISOString();
 const SECRET_TITLE = "Secret roadmap";
 
 const ALICE: FakeUser = { id: 501, login: "alice", name: "Alice", avatar_url: "https://a/alice" };
@@ -557,7 +561,7 @@ describe("milestone and stale finder queries", () => {
 		expect(closed.items[0]).toMatchObject({ state: "merged", closedAt: T1 });
 		expect(closed.items[0]?.pull).toMatchObject({ additions: 120, deletions: 8, changedFiles: 3 });
 
-		// Only what's been quiet for a month: not the issues updated this October.
+		// Only what's been quiet for a month: not the issues updated in the last few days.
 		expect(titles(await latest(client, stale as string))).toEqual(["Ship the beta"]);
 	});
 });
